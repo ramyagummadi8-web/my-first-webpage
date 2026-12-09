@@ -1,15 +1,46 @@
+<!DOCTYPE html>
 <html>
 <head>
-    <title>My first webpage</title>
+    <title>My Profile Cards</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Hello! Welcome to my page</h1>
-    <h2>About me</h2>
-    <p>
-        My name is ramya.
-        I am pursuing my BSC degree.
-        I am interested in learning new technologies.
-        I want to improve my technical skills and become a successful professional.
-    </p>
+
+    <h1>My Profile Cards</h1>
+
+    <div class="container">
+
+        <div class="card">
+            <img src="https://i.pravatar.cc/150?img=1" alt="Profile">
+            <h2>jaswanth</h2>
+            <p>Beginner Frontend Developer</p>
+            <p>Skills: HTML, CSS, JavaScript</p>
+            <button onclick="showProfile('Ramya')">
+                View Profile
+            </button>
+            <p class="message" id="message1"></p>
+        </div>
+
+    <div class="card">
+    <img src="https://i.pravatar.cc/150?img=5" alt="Profile">
+    <h2>Sanjana</h2>
+    <p>Web Developer</p>
+    <p>Skills: HTML, CSS, Python</p>
+    <button onclick="showProfile('Sanjana')">
+        View Profile
+    </button>
+</div>
+
+<div class="card">
+    <img src="https://i.pravatar.cc/150?img=9" alt="Profile">
+    <h2>Pooja</h2>
+    <p>Frontend Developer</p>
+    <p>Skills: HTML, JavaScript, CSS</p>
+    <button onclick="showProfile('Pooja')">
+        View Profile
+    </button>
+</div>
+
+    <script src="script.js"></script>
 </body>
 </html>
