@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Quiz App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #E6E6FA;
+            text-align: center;
+        }
+
+        .quiz-container {
+            background-color: white;
+            width: 80%;
+            margin: 30px auto;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: purple;
+        }
+
+        h2 {
+            color: darkblue;
+        }
+
+        p {
+            font-weight: bold;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin: 10px;
+        }
+
+        button {
+            background-color: purple;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        button:hover {
+            background-color: darkviolet;
+        }
+
+        #result {
+            color: purple;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>My Quiz App</h1>
+    <p style="text-align:center;">Test your knowledge!</p>
+
+    <div class="quiz-container">
+
+        <h2>Answer the following questions</h2>
+
+        <p>1. Which language is used to style a webpage?</p>
+        <label><input type="radio" name="q1" value="HTML"> HTML</label>
+        <label><input type="radio" name="q1" value="CSS"> CSS</label>
+        <label><input type="radio" name="q1" value="Python"> Python</label>
+
+        <p>2. Which language creates webpage structure?</p>
+        <label><input type="radio" name="q2" value="CSS"> CSS</label>
+        <label><input type="radio" name="q2" value="HTML"> HTML</label>
+        <label><input type="radio" name="q2" value="Java"> Java</label>
+
+        <p>3. Which language is used for programming?</p>
+        <label><input type="radio" name="q3" value="HTML"> HTML</label>
+        <label><input type="radio" name="q3" value="Python"> Python</label>
+        <label><input type="radio" name="q3" value="CSS"> CSS</label>
+
+        <p>4. Which tag creates a heading in HTML?</p>
+        <label><input type="radio" name="q4" value="h1"> h1</label>
+        <label><input type="radio" name="q4" value="p"> p</label>
+        <label><input type="radio" name="q4" value="img"> img</label>
+
+        <p>5. Which language makes webpages interactive?</p>
+        <label><input type="radio" name="q5" value="CSS"> CSS</label>
+        <label><input type="radio" name="q5" value="JavaScript"> JavaScript</label>
+        <label><input type="radio" name="q5" value="HTML"> HTML</label>
+
+        <button onclick="checkAnswers()">Submit Quiz</button>
+
+        <button onclick="restartQuiz()">Restart Quiz</button>
+
+        <p id="result"></p>
+
+    </div>
+
+    <script>
+
+        function checkAnswers() {
+
+            let score = 0;
+
+            let answers = {
+                q1: "CSS",
+                q2: "HTML",
+                q3: "Python",
+                q4: "h1",
+                q5: "JavaScript"
+            };
+
+            for (let question in answers) {
+
+                let selected = document.querySelector(
+                    'input[name="' + question + '"]:checked'
+                );
+
+                if (selected == null) {
+                    document.getElementById("result").innerHTML =
+                    "Please answer all questions!";
+                    return;
+                }
+
+                if (selected.value == answers[question]) {
+                    score++;
+                }
+            }
+
+            document.getElementById("result").innerHTML =
+            "Your Score: " + score + "/5";
+
+        }
+
+        function restartQuiz() {
+
+            let options = document.querySelectorAll(
+                'input[type="radio"]'
+            );
+
+            options.forEach(function(option) {
+                option.checked = false;
+            });
+
+            document.getElementById("result").innerHTML = "";
+
+        }
+
+    </script>
+
+</body>
+</html>
