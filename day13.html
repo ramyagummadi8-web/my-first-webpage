@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e0f2fe, #f3e8ff);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #4338ca;
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle-btn {
+            padding: 10px;
+            color: white;
+            background: #6366f1;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .strength-text {
+            margin: 12px 0 8px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .strength-bar {
+            height: 9px;
+            width: 100%;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            background: #ef4444;
+            border-radius: 10px;
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+        h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .requirements {
+            list-style: none;
+            margin-bottom: 22px;
+        }
+
+        .requirements li {
+            margin: 10px 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .requirements li::before {
+            content: "○ ";
+            margin-right: 6px;
+        }
+
+        .requirements li.valid {
+            color: #16a34a;
+        }
+
+        .requirements li.valid::before {
+            content: "✓ ";
+            font-weight: bold;
+        }
+
+        .match-message {
+            font-size: 14px;
+            margin: 10px 0 18px;
+            font-weight: bold;
+        }
+
+        .match {
+            color: #16a34a;
+        }
+
+        .no-match {
+            color: #dc2626;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4338ca;
+            color: white;
+            font-size: 15px;
+        }
+
+        .reset-btn:hover {
+            background: #3730a3;
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .toggle-btn {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Password Checker</h1>
+        <p class="subtitle">
+            Create a strong and secure password
+        </p>
+
+        <label for="password">Enter Password</label>
+
+        <div class="input-box">
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="new-password"
+            >
+
+            <button type="button" class="toggle-btn" id="toggleBtn">
+                Show
+            </button>
+        </div>
+
+        <p class="strength-text" id="strengthText">
+            Enter a password
+        </p>
+
+        <div class="strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+        </div>
+
+        <h3>Password Requirements</h3>
+
+        <ul class="requirements">
+            <li id="length">At least 8 characters</li>
+            <li id="uppercase">One uppercase letter</li>
+            <li id="lowercase">One lowercase letter</li>
+            <li id="number">One number</li>
+            <li id="special">One special character</li>
+        </ul>
+
+        <label for="confirmPassword">Confirm Password</label>
+
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+        >
+
+        <p class="match-message" id="matchMessage" aria-live="polite"></p>
+
+        <button type="button" class="reset-btn" id="resetBtn">
+            Reset
+        </button>
+
+    </div>
+
+    <script>
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+        const toggleBtn = document.getElementById("toggleBtn");
+        const strengthText = document.getElementById("strengthText");
+        const strengthFill = document.getElementById("strengthFill");
+        const matchMessage = document.getElementById("matchMessage");
+        const resetBtn = document.getElementById("resetBtn");
+
+        const requirements = {
+            length: document.getElementById("length"),
+            uppercase: document.getElementById("uppercase"),
+            lowercase: document.getElementById("lowercase"),
+            number: document.getElementById("number"),
+            special: document.getElementById("special")
+        };
+
+        function checkPassword() {
+            const value = password.value;
+
+            const checks = {
+                length: value.length >= 8,
+                uppercase: /[A-Z]/.test(value),
+                lowercase: /[a-z]/.test(value),
+                number: /[0-9]/.test(value),
+                special: /[^A-Za-z0-9]/.test(value)
+            };
+
+            let score = 0;
+
+            for (const key in checks) {
+                if (checks[key]) {
+                    score++;
+                    requirements[key].classList.add("valid");
+                } else {
+                    requirements[key].classList.remove("valid");
+                }
+            }
+
+            if (value.length === 0) {
+                strengthText.textContent = "Enter a password";
+                strengthText.style.color = "#666";
+                strengthFill.style.width = "0%";
+                strengthFill.style.background = "#e5e7eb";
+            } else if (score <= 2) {
+                strengthText.textContent = "Strength: Weak";
+                strengthText.style.color = "#dc2626";
+                strengthFill.style.width = "33%";
+                strengthFill.style.background = "#ef4444";
+            } else if (score <= 4) {
+                strengthText.textContent = "Strength: Medium";
+                strengthText.style.color = "#d97706";
+                strengthFill.style.width = "66%";
+                strengthFill.style.background = "#f59e0b";
+            } else {
+                strengthText.textContent = "Strength: Strong";
+                strengthText.style.color = "#16a34a";
+                strengthFill.style.width = "100%";
+                strengthFill.style.background = "#22c55e";
+            }
+
+            checkMatch();
+        }
+
+        function checkMatch() {
+            const first = password.value;
+            const second = confirmPassword.value;
+
+            if (second.length === 0) {
+                matchMessage.textContent = "";
+                matchMessage.className = "match-message";
+            } else if (first === second) {
+                matchMessage.textContent = "Passwords Match";
+                matchMessage.className = "match-message match";
+            } else {
+                matchMessage.textContent = "Passwords Do Not Match";
+                matchMessage.className = "match-message no-match";
+            }
+        }
+
+        toggleBtn.addEventListener("click", function () {
+            if (password.type === "password") {
+                password.type = "text";
+                confirmPassword.type = "text";
+                toggleBtn.textContent = "Hide";
+            } else {
+                password.type = "password";
+                confirmPassword.type = "password";
+                toggleBtn.textContent = "Show";
+            }
+        });
+
+        password.addEventListener("input", checkPassword);
+        confirmPassword.addEventListener("input", checkMatch);
+
+        resetBtn.addEventListener("click", function () {
+            password.value = "";
+            confirmPassword.value = "";
+
+            checkPassword();
+            checkMatch();
+
+            password.type = "password";
+            confirmPassword.type = "password";
+            toggleBtn.textContent = "Show";
+        });
+
+        checkPassword();
+    </script>
+
+</body>
+</html>
