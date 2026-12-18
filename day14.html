@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rock Paper Scissors Game</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #8e44ad, #3498db);
+            color: white;
+            padding: 30px;
+        }
+
+        .game {
+            background: white;
+            color: #333;
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            color: #8e44ad;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 8px;
+            border: none;
+            border-radius: 10px;
+            background: #8e44ad;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3498db;
+        }
+
+        #result {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px;
+        }
+
+        #score {
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game">
+        <h1>✊ Rock Paper Scissors ✋</h1>
+        <p>Choose your option!</p>
+
+        <button onclick="playGame('Rock')">✊ Rock</button>
+        <button onclick="playGame('Paper')">✋ Paper</button>
+        <button onclick="playGame('Scissors')">✌️ Scissors</button>
+
+        <h3 id="choices">Your Choice: - | Computer: -</h3>
+
+        <p id="result">Let's Play!</p>
+
+        <h3 id="score">Your Score: 0 | Computer Score: 0</h3>
+
+        <button onclick="restartGame()">🔄 Restart Game</button>
+    </div>
+
+    <script>
+        let userScore = 0;
+        let computerScore = 0;
+
+        function playGame(userChoice) {
+
+            let options = ["Rock", "Paper", "Scissors"];
+
+            let computerChoice =
+                options[Math.floor(Math.random() * 3)];
+
+            let result = "";
+
+            if (userChoice === computerChoice) {
+                result = "It's a Draw! 🤝";
+            }
+            else if (
+                (userChoice === "Rock" && computerChoice === "Scissors") ||
+                (userChoice === "Paper" && computerChoice === "Rock") ||
+                (userChoice === "Scissors" && computerChoice === "Paper")
+            ) {
+                result = "You Win! 🎉";
+                userScore++;
+            }
+            else {
+                result = "Computer Wins! 😢";
+                computerScore++;
+            }
+
+            document.getElementById("choices").innerHTML =
+                "Your Choice: " + userChoice +
+                " | Computer: " + computerChoice;
+
+            document.getElementById("result").innerHTML = result;
+
+            document.getElementById("score").innerHTML =
+                "Your Score: " + userScore +
+                " | Computer Score: " + computerScore;
+        }
+
+        function restartGame() {
+            userScore = 0;
+            computerScore = 0;
+
+            document.getElementById("choices").innerHTML =
+                "Your Choice: - | Computer: -";
+
+            document.getElementById("result").innerHTML =
+                "Let's Play!";
+
+            document.getElementById("score").innerHTML =
+                "Your Score: 0 | Computer Score: 0";
+        }
+    </script>
+
+</body>
+</html>
