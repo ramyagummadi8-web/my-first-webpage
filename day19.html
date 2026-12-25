@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Expense Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #4936a5;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            margin-top: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            color: white;
+            background: #4936a5;
+            font-size: 14px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .add-btn {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .summary {
+            background: #eeeaff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .summary h2 {
+            color: #4936a5;
+        }
+
+        .expense {
+            background: #f7f7fb;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .expense-info {
+            overflow-wrap: anywhere;
+        }
+
+        .expense-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .delete-btn {
+            background: #e53935;
+            flex-shrink: 0;
+        }
+
+        .budget-section {
+            margin-top: 20px;
+        }
+
+        .filter-section {
+            margin: 20px 0;
+        }
+
+        .highest {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .empty {
+            text-align: center;
+            color: gray;
+        }
+
+        @media(max-width: 450px) {
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>💰 Daily Expense Tracker</h1>
+
+    <div class="input-group">
+        <label>Expense Name</label>
+        <input type="text" id="expenseName"
+               placeholder="Enter expense name">
+    </div>
+
+    <div class="input-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="expenseAmount"
+               placeholder="Enter amount" min="0.01" step="0.01">
+    </div>
+
+    <div class="input-group">
+        <label>Category</label>
+        <select id="expenseCategory">
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+
+    <button class="add-btn" onclick="addExpense()">
+        + Add Expense
+    </button>
+
+    <div class="summary">
+        <h3>Total Expenses</h3>
+        <h2 id="total">₹0.00</h2>
+    </div>
+
+    <div class="budget-section">
+        <h3>Monthly Budget</h3>
+        <input type="number" id="budget"
+               placeholder="Enter monthly budget"
+               min="0" step="0.01">
+        <p id="remaining">Remaining Balance: ₹0.00</p>
+    </div>
+
+    <div class="highest" id="highest">
+        Highest Expense: None
+    </div>
+
+    <div class="filter-section">
+        <h3>Filter Expenses</h3>
+        <select id="filter" onchange="displayExpenses()">
+            <option value="All">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+
+    <h3>Expense History</h3>
+
+    <div id="expenseList">
+        <p class="empty">No expenses added yet.</p>
+    </div>
+
+</div>
+
+<script>
+
+    let expenses = JSON.parse(
+        localStorage.getItem("expenses")
+    ) || [];
+
+    let budget = Number(
+        localStorage.getItem("budget")
+    ) || 0;
+
+    document.getElementById("budget").value = budget || "";
+
+    function addExpense() {
+
+        let name = document.getElementById("expenseName").value.trim();
+
+        let amount = Number(document.getElementById("expenseAmount").value);
+
+        let category = document.getElementById("expenseCategory").value;
+
+        if (name === "" || amount <= 0 || !Number.isFinite(amount)) {
+            alert("Please enter a valid expense name and amount!");
+            return;
+        }
+
+        let expense = {
+            id: Date.now() + Math.random(),
+            name: name,
+            amount: amount,
+            category: category
+        };
+
+        expenses.push(expense);
+
+        saveData();
+
+        document.getElementById("expenseName").value = "";
+        document.getElementById("expenseAmount").value = "";
+
+        displayExpenses();
+    }
+
+    function deleteExpense(id) {
+
+        expenses = expenses.filter(
+            expense => expense.id !== id
+        );
+
+        saveData();
+
+        displayExpenses();
+    }
+
+    function saveData() {
+
+        localStorage.setItem(
+            "expenses",
+            JSON.stringify(expenses)
+        );
+
+    }
+
+    function displayExpenses() {
+
+        let list = document.getElementById("expenseList");
+
+        let filter = document.getElementById("filter").value;
+
+        list.innerHTML = "";
+
+        let filteredExpenses = expenses.filter(expense =>
+            filter === "All" || expense.category === filter
+        );
+
+        if (filteredExpenses.length === 0) {
+            list.innerHTML =
+                '<p class="empty">No expenses found.</p>';
+        }
+
+        filteredExpenses.forEach(expense => {
+
+            let div = document.createElement("div");
+
+            div.className = "expense";
+
+            let info = document.createElement("div");
+            info.className = "expense-info";
+
+            let title = document.createElement("strong");
+            title.textContent = expense.name;
+
+            let details = document.createElement("p");
+            details.textContent =
+                expense.category + " | ₹" +
+                expense.amount.toFixed(2);
+
+            info.appendChild(title);
+            info.appendChild(details);
+
+            let deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete-btn";
+
+            deleteButton.onclick = function() {
+                deleteExpense(expense.id);
+            };
+
+            div.appendChild(info);
+            div.appendChild(deleteButton);
+
+            list.appendChild(div);
+
+        });
+
+        updateSummary();
+
+    }
+
+    function updateSummary() {
+
+        let total = expenses.reduce(
+            (sum, expense) => sum + expense.amount, 0
+        );
+
+        document.getElementById("total").textContent =
+            "₹" + total.toFixed(2);
+
+        let remaining = budget - total;
+
+        document.getElementById("remaining").textContent =
+            "Remaining Balance: ₹" + remaining.toFixed(2);
+
+        let highest = document.getElementById("highest");
+
+        if (expenses.length > 0) {
+
+            let maxExpense = expenses.reduce(
+                (max, expense) =>
+                    expense.amount > max.amount ? expense : max
+            );
+
+            highest.textContent =
+                "Highest Expense: " + maxExpense.name +
+                " (₹" + maxExpense.amount.toFixed(2) + ")";
+
+        } else {
+
+            highest.textContent = "Highest Expense: None";
+
+        }
+
+    }
+
+    document.getElementById("budget").addEventListener(
+        "input", function() {
+
+            budget = Math.max(0, Number(this.value) || 0);
+
+            localStorage.setItem("budget", budget);
+
+            updateSummary();
+
+        }
+    );
+
+    displayExpenses();
+
+</script>
+
+</body>
+</html>
